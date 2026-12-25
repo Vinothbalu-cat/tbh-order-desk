@@ -70,7 +70,7 @@ label.f{display:block;font-weight:600;margin-top:16px}.f .i{display:block;width:
 <select id="sz" aria-label="Size"></select><select id="col" aria-label="Colour"></select><select id="pr" aria-label="Price"><option value="">Any price</option><option value="0-699">Under ₹700</option><option value="700-999">₹700 to ₹999</option><option value="1000-1499">₹1,000 to ₹1,499</option><option value="1500-99999">₹1,500 and above</option></select><label class="ck"><input type="checkbox" id="ph">With photo</label><select id="sort" aria-label="Sort"><option value="stock">Most stock</option><option value="lo">Price: low to high</option><option value="hi">Price: high to low</option><option value="az">Name: A to Z</option></select></div>
 <div class="grid" id="grid"></div><div id="end" style="height:1px"></div></main>
 <dialog id="pd" aria-label="Product"></dialog><dialog id="cd" aria-label="Cart"></dialog><div id="toast" role="status"></div>
-<script src="config.js"></script><script src="products.js"></script><script src="images.js"></script>
+<script src="config.js?v=2"></script><script src="products.js"></script><script src="images.js?v=2"></script>
 <script>
 const OFF=60,API=(window.ORDER_API||'').trim(),$=i=>document.getElementById(i),N=n=>Number(n).toLocaleString('en-IN'),R=n=>'₹'+N(n),off=m=>Math.round(m*(100-OFF)/100),
 esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),pl=(n,w)=>N(n)+' '+w+(n===1?'':'s'),
