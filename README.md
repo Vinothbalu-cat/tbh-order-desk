@@ -27,5 +27,13 @@ Open `refresh.html` on your PC, choose the new Inventory Snapshot CSV, download 
 - **DONE**: set this after the order is in Unicommerce. Units stay held until the next stock refresh.
 - **CANCELLED**: units go back on sale.
 
+## Products left out
+`refresh.html` leaves these out each time you make a new products.js:
+- Shoes, sandals, sliders, night suits, kurtas, boxers, briefs and trunks
+- Accessories with an offer price below Rs 900
+- T-shirts with an offer price below Rs 600
+
+To change this, edit `HIDE`, `MIN_ACCESSORY` and `MIN_TSHIRT` near the top of the script in `refresh.html`.
+
 ## Changing the discount
 Change `OFF=60` in `index.html` and `DISCOUNT = 60` in `Code.gs`. Then Deploy > Manage deployments > Edit > New version.

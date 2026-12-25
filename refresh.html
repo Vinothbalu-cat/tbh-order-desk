@@ -1,29 +1,35 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Refresh stock</title>
-<style>body{font:16px/1.5 system-ui,sans-serif;background:#f5f0fc;color:#24103d;margin:0;padding:40px 20px}main{max-width:560px;margin:auto;background:#fff;border-radius:18px;padding:32px}h1{margin:0 0 8px;font-size:26px}label{display:block;border:2px dashed #b79be6;border-radius:14px;padding:28px;text-align:center;cursor:pointer;margin:20px 0}label:hover,label:focus-within{background:#f5f0fc}#out{white-space:pre-line}button{background:#6429c9;color:#fff;border:0;border-radius:10px;padding:13px 20px;font:600 16px system-ui;cursor:pointer}button[hidden]{display:none}</style></head><body><main>
+<style>body{font:16px/1.5 system-ui,sans-serif;background:#f6f5f3;color:#161616;margin:0;padding:40px 20px}main{max-width:560px;margin:auto;background:#fff;border-radius:18px;padding:32px}h1{margin:0 0 8px;font-size:26px}label{display:block;border:2px dashed #d9b3b3;border-radius:14px;padding:28px;text-align:center;cursor:pointer;margin:20px 0}label:hover,label:focus-within{background:#f6f5f3}#out{white-space:pre-line}button{background:#d42427;color:#fff;border:0;border-radius:10px;padding:13px 20px;font:600 16px system-ui;cursor:pointer}button[hidden]{display:none}</style></head><body><main>
 <h1>Refresh stock</h1><p>Choose today's Unicommerce Inventory Snapshot CSV. You get a new <b>products.js</b>. Upload it to GitHub over the old one.</p>
 <label>Choose the Inventory Snapshot CSV<br><br><input type="file" id="f" accept=".csv"></label><p id="out" role="status"></p><button id="b" hidden>Download products.js</button></main>
 <script>
 /*CORE*/
 const CAT={SHIRT:'Shirts',POLO:'Polos','T-SHIRT':'T-Shirts',TROUSER:'Trousers',JEANS:'Jeans',CARGO:'Cargos',SHORTS:'Shorts','TRACK PANT':'Track Pants',HOODIE:'Hoodies',HOODIES:'Hoodies',JACKET:'Jackets',JACKETS:'Jackets',SHACKETS:'Shackets',SWEATER:'Sweaters',SWEATERS:'Sweaters',TRUNK:'Trunks',VEST:'Vests',CAP:'Caps',CARDHOLDER:'Cardholders',CUFFLINKS:'Cufflinks','DUFFEL BAG':'Duffel Bags','TROLLEY BAG':'Trolley Bags',PERFUME:'Perfumes',SLIDERS:'Sliders'};
+// What the website does not sell. Prices are offer prices (60% off MRP).
+const HIDE=new Set(['Shoes','Sandals','Sliders','Night Suits','Kurtas','Boxers','Briefs','Trunks']);
+const ACCESSORIES=new Set(['Backpacks','Bags','Belts','Bracelets','Caps','Cardholders','Chains','Cufflinks','Duffel Bags','Perfumes','Scarves','Socks','Sunglasses','Ties','Trolley Bags']);
+const MIN_ACCESSORY=900,MIN_TSHIRT=600;
+const hidden=(cat,mrp)=>{const o=Math.round(mrp*.4);return HIDE.has(cat)||(ACCESSORIES.has(cat)&&o<MIN_ACCESSORY)||(cat==='T-Shirts'&&o<MIN_TSHIRT)};
 const SZ=['XS','S','M','L','XL','XXL','3XL','4XL','5XL'];
 function csv(t){const R=[];let r=[],c='',q=false;t=t.replace(/^\uFEFF/,'');for(let i=0;i<t.length;i++){const h=t[i];if(q){if(h==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=h}else if(h==='"')q=true;else if(h===','){r.push(c);c=''}else if(h==='\n'){r.push(c.replace(/\r$/,''));R.push(r);r=[];c=''}else c+=h}if(c||r.length){r.push(c);R.push(r)}return R}
 function build(text,fileName){
   const R=csv(text),H=R.shift().map(s=>s.trim()),need=['Item Type Name','Item SkuCode','Color','Size','Category Name','MRP','Inventory','Enabled'],ix={};
   need.forEach(n=>{ix[n]=H.indexOf(n);if(ix[n]<0)throw new Error('This file has no "'+n+'" column. Is it the Inventory Snapshot export?')});
-  const m=new Map();let units=0,skus=0,skipped=0;
+  const m=new Map();let units=0,skus=0,skipped=0,removed=0;
   for(const r of R){const g=n=>(r[ix[n]]||'').trim(),stock=Math.floor(+g('Inventory')),mrp=+g('MRP');if(!(stock>0))continue;
     const style=g('Item Type Name'),sku=g('Item SkuCode'),cat0=g('Category Name');
     if(!sku||!(mrp>0)||g('Enabled').toLowerCase()==='false'||/^(DELISTED|DUMMY)/i.test(style)||cat0.toUpperCase()==='PAPER'){skipped++;continue}
+    const cat=CAT[cat0.toUpperCase()]||cat0;if(hidden(cat,mrp)){removed++;continue}
     let size=g('Size').toUpperCase();if(size==='XXXL')size='3XL';if(size==='2XL')size='XXL';if(!size||size===sku||/^ONE ?(SIZE)?$/.test(size))size='One size';
     let color=g('Color').replace(/\.$/,'').toUpperCase().replace(/^DK /,'DARK ').replace('NAVY BLUE','NAVY').toLowerCase().replace(/\b\w/g,x=>x.toUpperCase());if(/^(#?N\/?A|-|0)$/i.test(color))color='';
-    if(!m.has(style))m.set(style,[style,CAT[cat0.toUpperCase()]||cat0,color,[]]);
+    if(!m.has(style))m.set(style,[style,cat,color,[]]);
     m.get(style)[3].push(sku===style+'-'+size?[size,mrp,stock]:[size,mrp,stock,sku]);units+=stock;skus++}
   const o=s=>{const i=SZ.indexOf(s);return i<0?100+(+s||0):i};
   const items=[...m.values()];const cc={},code=i=>i[0].split('-')[2];items.forEach(i=>{if(i[2]&&code(i)){const k=cc[code(i)]??={};k[i[2]]=(k[i[2]]||0)+1}});items.forEach(i=>{if(!i[2]&&cc[code(i)])i[2]=Object.entries(cc[code(i)]).sort((a,b)=>b[1]-a[1])[0][0]});items.forEach(i=>i[3].sort((a,b)=>o(a[0])-o(b[0])));
   const d=/(\d\d)(\d\d)(\d{4})(\d\d)(\d\d)(\d\d)/.exec(fileName||'');
   const snapshot=d?`${d[3]}-${d[2]}-${d[1]}T${d[4]}:${d[5]}:${d[6]}+05:30`:new Date().toISOString();
-  return{js:'window.CATALOG='+JSON.stringify({snapshot,items}).replace(/\],\["/g,'],\n["')+';\n',styles:items.length,skus,units,skipped,snapshot}}
+  return{js:'window.CATALOG='+JSON.stringify({snapshot,items}).replace(/\],\["/g,'],\n["')+';\n',styles:items.length,skus,units,skipped,removed,snapshot}}
 /*END*/
-let url;f.onchange=async()=>{b.hidden=true;const x=f.files[0];if(!x)return;out.textContent='Reading…';try{const r=build(await x.text(),x.name);if(!r.styles)throw new Error('No in-stock products found in this file.');out.textContent=`Ready: ${r.styles.toLocaleString('en-IN')} styles, ${r.skus.toLocaleString('en-IN')} SKUs, ${r.units.toLocaleString('en-IN')} units.\nStock time: ${new Date(r.snapshot).toLocaleString('en-IN')}`;url&&URL.revokeObjectURL(url);url=URL.createObjectURL(new Blob([r.js],{type:'text/javascript'}));b.hidden=false}catch(e){out.textContent=e.message}};
+let url;f.onchange=async()=>{b.hidden=true;const x=f.files[0];if(!x)return;out.textContent='Reading…';try{const r=build(await x.text(),x.name);if(!r.styles)throw new Error('No in-stock products found in this file.');out.textContent=`Ready: ${r.styles.toLocaleString('en-IN')} styles, ${r.skus.toLocaleString('en-IN')} SKUs, ${r.units.toLocaleString('en-IN')} units.\nLeft out by your rules: ${r.removed.toLocaleString('en-IN')} SKUs.\nStock time: ${new Date(r.snapshot).toLocaleString('en-IN')}`;url&&URL.revokeObjectURL(url);url=URL.createObjectURL(new Blob([r.js],{type:'text/javascript'}));b.hidden=false}catch(e){out.textContent=e.message}};
 b.onclick=()=>{const a=document.createElement('a');a.href=url;a.download='products.js';a.click()};
 </script></body></html>
