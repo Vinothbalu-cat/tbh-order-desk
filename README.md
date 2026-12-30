@@ -5,6 +5,7 @@
 | index.html | The website |
 | products.js | Products, MRP and stock |
 | images.js | Product photo links from thebearhouse.com |
+| rishiab.js | Styles and size-wise units of the Rishiab tab |
 | config.js | Your Google Apps Script URL goes here |
 | Code.gs | Kept out of this public repository because it holds the Sheet ID |
 | refresh.html | Makes a new products.js from the Unicommerce CSV. Works offline too |
@@ -26,6 +27,12 @@ Open `refresh.html` on your PC, choose the new Inventory Snapshot CSV, download 
 - **NEW**: units are held, so nobody else can order them.
 - **DONE**: set this after the order is in Unicommerce. Units stay held until the next stock refresh.
 - **CANCELLED**: units go back on sale.
+
+## Rishiab tab
+Direct link: https://vinothbalu-cat.github.io/tbh-order-desk/#rishiab
+
+- The styles come from `rishiab.js`. Every style in that list shows in the tab, even the categories left out of the main shop.
+- When you refresh stock, the tab keeps the same styles and takes the new units from the CSV.
 
 ## Products left out
 `refresh.html` leaves these out each time you make a new products.js:
