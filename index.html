@@ -96,7 +96,7 @@ footer .box{grid-template-columns:1fr;gap:34px}ol{grid-template-columns:1fr;gap:
 <div class="subs" id="subs" hidden></div><div class="grid" id="grid"></div><div id="end" style="height:1px"></div><button class="cta mr" id="mr" hidden>Show more products</button></main>
 <footer><div class="box"><div><img src="https://cdn.shopify.com/s/files/1/0517/2939/9964/files/logo-tbh.svg" alt="The Bear House"><p>Flat 60% off MRP while stock lasts.</p></div><div><h2 class="w">How to order</h2><ol><li><b>Choose your sizes</b>Tap a size, or open a product to enter quantities.</li><li><b>Place the order</b>Open the cart, add your name and phone number.</li><li><b>Keep your order ID</b>Find it again any time under My orders.</li></ol></div></div></footer>
 <dialog id="pd" aria-label="Product"></dialog><dialog id="cd" aria-label="Cart"></dialog><div id="toast" role="status"></div>
-<script src="config.js?v=2"></script><script src="products.js?v=4"></script><script src="images.js?v=3"></script>
+<script src="config.js?v=2"></script><script src="products.js?v=4"></script><script src="images.js?v=4"></script>
 <script>
 const OFF=60,API=(window.ORDER_API||'').trim(),$=i=>document.getElementById(i),N=n=>Number(n).toLocaleString('en-IN'),R=n=>'₹'+N(n),off=m=>Math.round(m*(100-OFF)/100),
 esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),pl=(n,w)=>N(n)+' '+w+(n===1?'':'s'),
